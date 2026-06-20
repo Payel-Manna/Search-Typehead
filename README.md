@@ -5,7 +5,7 @@ accepts search submissions, ranks results by historical popularity and
 recency, and distributes its cache layer across multiple Redis nodes
 using consistent hashing.
 
-![Architecture](docs/architecture.png)
+![Architecture](docs/architecture.png.png)
 
 ## Stack
 
