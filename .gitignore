@@ -1,0 +1,28 @@
+# --- Java / Maven ---
+backend/target/
+*.class
+*.log
+app.log
+output.log
+
+# --- Node / frontend ---
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# --- Dataset (3.6M rows, ~hundreds of MB -- do not commit raw data) ---
+dataset/*.txt
+
+# --- Python load test artifacts ---
+scripts/__pycache__/
+scripts/performance_report.json
+
+# --- IDE / OS ---
+.idea/
+.vscode/
+*.iml
+.DS_Store
+
+# --- Environment / secrets (none should exist, but as a safety net) ---
+.env
+*.env.local

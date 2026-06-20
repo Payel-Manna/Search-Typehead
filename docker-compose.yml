@@ -1,0 +1,35 @@
+
+services:
+
+  postgres:
+    image: postgres:16
+    container_name: postgres
+    environment:
+      POSTGRES_DB: typeahead
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: admin
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis1:
+    image: redis:7
+    container_name: redis1
+    ports:
+      - "6379:6379"
+
+  redis2:
+    image: redis:7
+    container_name: redis2
+    ports:
+      - "6380:6379"
+
+  redis3:
+    image: redis:7
+    container_name: redis3
+    ports:
+      - "6381:6379"
+
+volumes:
+  postgres_data:
