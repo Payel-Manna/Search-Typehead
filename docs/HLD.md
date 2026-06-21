@@ -11,26 +11,16 @@ batching.
 
 ## System overview
 
-```
-React frontend
-      │  GET /suggest, POST /search, GET /trending
-      ▼
-Spring Boot backend
-      │
-      ├── Cache router ── consistent hash ring ── Redis (3 nodes)
-      │         │ on miss
-      │         ▼
-      ├── PostgreSQL (search_queries table)
-      │
-      ├── Search count buffer ── batch writer (5s flush) ──┐
-      │                                                      ▼
-      │                                          PostgreSQL UPDATE/INSERT
-      │                                                      │
-      │                                          cache invalidation for
-      │                                          affected prefixes
-      │
-      └── Trending service ── time-decayed scoring over search_queries
-```
+See `architecture.png` (embedded at the top of the combined project
+report; also viewable directly in `docs/`) for the full component
+diagram. In summary: the React frontend calls the Spring Boot backend's
+`/suggest`, `/search`, and `/trending` endpoints. `/suggest` reads
+through a cache router (consistent hashing across 3 Redis nodes) with
+PostgreSQL as the fallback on a cache miss. `/search` writes into an
+in-memory buffer; a batch writer flushes it to PostgreSQL every 5
+seconds and invalidates the affected cache entries. The trending
+service computes a time-decayed ranking over the same `search_queries`
+table.
 
 Full component diagram: see the architecture diagram exported alongside
 this document (`architecture.png`), or regenerate it from the project's
@@ -109,7 +99,7 @@ persistent queue (e.g. Kafka) instead of a bare in-memory map.
 ## Design decision: trending score formula
 
 ```
-score = (recent_count × 5 + total_count × 1) / (hours_since_last_search + 2)^1.5
+score = (recent_count * 5 + total_count * 1) / (hours_since_last_search + 2)^1.5
 ```
 
 **How recent activity is tracked**: `recent_count` is incremented
